@@ -239,7 +239,8 @@ public partial class FormActMain : Form, ISynchronizeInvoke
     public void EndCombat(bool export)
     {
         if (inCombat) inCombat = false;
-        if (ActiveZone.ActiveEncounter.Active)
+        // No encounter yet (e.g. a wipe line before anything was parsed): nothing to end.
+        if (ActiveZone?.ActiveEncounter?.Active == true)
         {
             if (ActiveZone.PopulateAll)
                 ActiveZone.Items[0].EndCombat(Finalize: false);

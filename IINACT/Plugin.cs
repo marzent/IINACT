@@ -107,8 +107,7 @@ public sealed class Plugin : IDalamudPlugin
         Task.Run(() => NetworkLogCleanup.Cleanup(Configuration));
         OverlayPlugin = InitOverlayPlugin();
 
-        IpcProviders = new IpcProviders(PluginInterface);
-        IpcProviders.LogLineWriter = FfxivActPluginWrapper.WriteInjectedLogLine;
+        IpcProviders = new IpcProviders(PluginInterface, FfxivActPluginWrapper);
 
         MainWindow = new MainWindow(this);
 

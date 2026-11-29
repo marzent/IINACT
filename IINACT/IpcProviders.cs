@@ -23,10 +23,12 @@ internal class IpcProviders : IDisposable
     internal readonly ICallGateProvider<Uri?> GetServerUri;
     internal readonly ICallGateProvider<int, string, bool> WriteLogLine;
 
-    public Func<int, string, bool>? LogLineWriter { get; set; }
+    private readonly FfxivActPluginWrapper ffxivActPluginWrapper;
     
-    internal IpcProviders(IDalamudPluginInterface pluginInterface)
+    internal IpcProviders(IDalamudPluginInterface pluginInterface, FfxivActPluginWrapper ffxivActPluginWrapper)
     {
+        this.ffxivActPluginWrapper = ffxivActPluginWrapper;
+
         GetVersion = pluginInterface.GetIpcProvider<Version>("IINACT.Version");
         GetIpcVersion = pluginInterface.GetIpcProvider<Version>("IINACT.IpcVersion");
         
@@ -58,7 +60,7 @@ internal class IpcProviders : IDisposable
         GetServerIp.RegisterFunc(() => Server?.Address ?? "");
         GetServerSslEnabled.RegisterFunc(() => Server?.Secure ?? false);
         GetServerUri.RegisterFunc(() => Server?.Uri);
-        WriteLogLine.RegisterFunc((type, line) => LogLineWriter?.Invoke(type, line) ?? false);
+        WriteLogLine.RegisterFunc(ffxivActPluginWrapper.WriteInjectedLogLine);
     }
 
     public void Dispose()

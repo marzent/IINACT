@@ -145,7 +145,9 @@ namespace RainbowMage.OverlayPlugin.EventSources
                         // When CN/KR is on 6.2, this can be removed.
                         if (line[3] == "40000010" || line[3] == "4000000F")
                         {
-                            StopACTCombat();
+                            // Never let ending ACT's encounter swallow the line: cactbot needs it to reset.
+                            try { StopACTCombat(); }
+                            catch (Exception e) { Log(LogLevel.Warning, "StopACTCombat failed: " + e.Message); }
                         }
 
                         break;

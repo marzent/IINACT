@@ -108,6 +108,7 @@ public sealed class Plugin : IDalamudPlugin
         OverlayPlugin = InitOverlayPlugin();
 
         IpcProviders = new IpcProviders(PluginInterface);
+        IpcProviders.LogLineWriter = FfxivActPluginWrapper.WriteInjectedLogLine;
 
         MainWindow = new MainWindow(this);
 

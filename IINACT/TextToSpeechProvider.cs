@@ -1,6 +1,7 @@
 using System.Speech.Synthesis;
 using System.Web;
 using NAudio.Wave;
+using NAudio.Wave.SampleProviders;
 
 namespace IINACT;
 
@@ -59,22 +60,41 @@ internal class TextToSpeechProvider
 
         using var stream = new MemoryStream(mp3Data);
         using var reader = new Mp3FileReader(stream);
-        using var waveOut = new WaveOutEvent();
-        waveOut.DeviceNumber = configuration.TtsPlaybackDevice;
-        waveOut.Init(reader);
-        var waitHandle = new ManualResetEventSlim(false);
-        
+
         lock (speechLock)
-        {
-            waveOut.Play();
-            waveOut.PlaybackStopped += (s, e) => waitHandle.Set();
-            waitHandle.Wait();
-        }
+            Play(reader, configuration.TtsPlaybackDevice);
     }
     
     private void SpeakSapi(string message)
     {
         lock (speechLock)
-            speechSynthesizer?.Speak(message);
+        {
+            if (speechSynthesizer == null) return;
+
+            // Render to memory and play back like Google TTS, as SAPI's own volume caps at 100%
+            using var stream = new MemoryStream();
+            speechSynthesizer.SetOutputToWaveStream(stream);
+            speechSynthesizer.Speak(message);
+            speechSynthesizer.SetOutputToNull();
+
+            stream.Position = 0;
+            using var reader = new WaveFileReader(stream);
+            Play(reader, -1);
+        }
     }
+
+    private void Play(WaveStream reader, int deviceNumber)
+    {
+        using var waveOut = new WaveOutEvent();
+        waveOut.DeviceNumber = deviceNumber;
+        // WaveOutEvent.Volume would change the volume of the whole process, so scale the samples instead
+        waveOut.Init(new VolumeSampleProvider(reader.ToSampleProvider()) { Volume = Volume / 100f });
+
+        using var waitHandle = new ManualResetEventSlim(false);
+        waveOut.PlaybackStopped += (_, _) => waitHandle.Set();
+        waveOut.Play();
+        waitHandle.Wait();
+    }
+
+    private int Volume => Math.Clamp(configuration.TtsVolume, 0, 200);
 }

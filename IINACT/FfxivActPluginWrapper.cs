@@ -227,6 +227,18 @@ public partial class FfxivActPluginWrapper : IDisposable
         logOutput.WriteLine(LogMessageType.ChatLog, GameServerTime.CurrentServerTime, line);
     }
 
+    // Network log line types another plugin may inject (e.g. a client-side mechanics simulator whose fake
+    // casts never pass through the packet hook). Chat (00) and the parser's own bookkeeping lines are excluded.
+    private static readonly HashSet<int> InjectableLogLineTypes = [20, 21, 22, 23, 26, 27, 30, 33, 34, 35];
+
+    public bool WriteInjectedLogLine(int type, string line)
+    {
+        if (!InjectableLogLineTypes.Contains(type) || line.Contains('\r') || line.Contains('\n'))
+            return false;
+        logOutput.WriteLine((LogMessageType)type, GameServerTime.CurrentServerTime, line);
+        return true;
+    }
+
     private void SetupActWrapper()
     {
         var actWrapper = logOutput.GetField<ACTWrapper>("_actWrapper");

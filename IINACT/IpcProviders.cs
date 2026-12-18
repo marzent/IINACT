@@ -6,7 +6,7 @@ namespace IINACT;
 
 internal class IpcProviders : IDisposable
 {
-    internal static Version IpcVersion => new(2, 1, 0);
+    internal static Version IpcVersion => new(2, 2, 0);
     internal readonly ICallGateProvider<Version> GetVersion;
     internal readonly ICallGateProvider<Version> GetIpcVersion;
 
@@ -21,9 +21,14 @@ internal class IpcProviders : IDisposable
     internal readonly ICallGateProvider<string> GetServerIp;
     internal readonly ICallGateProvider<bool> GetServerSslEnabled;
     internal readonly ICallGateProvider<Uri?> GetServerUri;
+    internal readonly ICallGateProvider<int, string, bool> WriteLogLine;
+
+    private readonly FfxivActPluginWrapper ffxivActPluginWrapper;
     
-    internal IpcProviders(IDalamudPluginInterface pluginInterface)
+    internal IpcProviders(IDalamudPluginInterface pluginInterface, FfxivActPluginWrapper ffxivActPluginWrapper)
     {
+        this.ffxivActPluginWrapper = ffxivActPluginWrapper;
+
         GetVersion = pluginInterface.GetIpcProvider<Version>("IINACT.Version");
         GetIpcVersion = pluginInterface.GetIpcProvider<Version>("IINACT.IpcVersion");
         
@@ -36,6 +41,7 @@ internal class IpcProviders : IDisposable
         GetServerIp = pluginInterface.GetIpcProvider<string>("IINACT.Server.Ip");
         GetServerSslEnabled = pluginInterface.GetIpcProvider<bool>("IINACT.Server.SslEnabled");
         GetServerUri = pluginInterface.GetIpcProvider<Uri?>("IINACT.Server.Uri");
+        WriteLogLine = pluginInterface.GetIpcProvider<int, string, bool>("IINACT.WriteLogLine");
         
         Register();
     }
@@ -54,6 +60,7 @@ internal class IpcProviders : IDisposable
         GetServerIp.RegisterFunc(() => Server?.Address ?? "");
         GetServerSslEnabled.RegisterFunc(() => Server?.Secure ?? false);
         GetServerUri.RegisterFunc(() => Server?.Uri);
+        WriteLogLine.RegisterFunc(ffxivActPluginWrapper.WriteInjectedLogLine);
     }
 
     public void Dispose()
@@ -70,5 +77,6 @@ internal class IpcProviders : IDisposable
         GetServerIp.UnregisterFunc();
         GetServerSslEnabled.UnregisterFunc();
         GetServerUri.UnregisterFunc();
+        WriteLogLine.UnregisterFunc();
     }
 }

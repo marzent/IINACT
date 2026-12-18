@@ -68,6 +68,8 @@ public class Configuration : IPluginConfiguration
 
     public int TtsPlaybackDevice { get; set; } = -1;
 
+    public int TtsVolume { get; set; } = 100;
+
     public void Initialize(IDalamudPluginInterface pluginInterface)
     {
         PluginInterface = pluginInterface;

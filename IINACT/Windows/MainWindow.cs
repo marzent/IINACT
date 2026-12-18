@@ -293,6 +293,21 @@ public class MainWindow : Window, IDisposable
         if (!tab) return;
         
         ImGui.Spacing();
+
+        var ttsVolume = Plugin.Configuration.TtsVolume;
+        ImGui.SetNextItemWidth(200 * ImGuiHelpers.GlobalScale);
+        if (ImGui.SliderInt("Volume", ref ttsVolume, 0, 200, "%d%%"))
+            Plugin.Configuration.TtsVolume = ttsVolume;
+        if (ImGui.IsItemDeactivatedAfterEdit())
+            Plugin.Configuration.Save();
+
+        ImGui.SameLine();
+        if (ImGui.Button("Test"))
+            Advanced_Combat_Tracker.ActGlobals.oFormActMain.TTS("Text to speech test");
+
+        ImGui.Spacing();
+        ImGui.Separator();
+        ImGui.Spacing();
         ImGui.TextColored(ImGuiColors.DalamudGrey, "Google TTS:");
         ImGui.Spacing();
 
